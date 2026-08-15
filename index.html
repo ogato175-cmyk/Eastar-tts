@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
+    <title>Eastar Jet Announcement System (Beta 0.6.5)</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --container-bg: #ffffff;
+            --text-color: #333333;
+            --accent-color: #e09200;
+            --border-color: #dddddd;
+            --input-bg: #ffffff;
+            --tab-bg: rgba(0, 0, 0, 0.05);
+            --header-bg: #ffffff;
+        }
+
+       /* 💡 Eastar 테마 (기존 타이거 테마 대체) */
+        body.theme-eastar {
+            background-color: #D81921; /* 이스타항공 시그니처 레드 */
+            background-image: linear-gradient(135deg, #D81921 0%, #A51117 100%);
+            --container-bg: #ffffff;
+            --text-color: #231f20;
+            --accent-color: #D81921;
+            --border-color: #e5b3b5;
+            --input-bg: #fffdfd;
+            --tab-bg: rgba(216, 25, 33, 0.08);
+            --header-bg: #ffffff;
+        }
+
+        /* Eastar 테마 전용 포인트 스타일 추가 */
+        body.theme-eastar .section-title { color: #A51117; font-weight: 800; }
+        body.theme-eastar .header-title { color: #D81921; }
+        body.theme-eastar .tab-btn.active,
+        body.theme-eastar .toggle-sub-btn.active { background: #D81921; color: #ffffff; }
+        body.theme-eastar input[type="text"]:focus, 
+        body.theme-eastar textarea#customScript:focus,
+        body.theme-eastar .select-style:focus {
+            border-color: #D81921;
+            box-shadow: 0 0 8px rgba(216, 25, 33, 0.25);
+        }
+        body.theme-eastar #btn-main-toggle.playing-mode { background: #D81921; color: white; }
+
+        /* 💡 Cyber 테마 */
+        body.theme-cyber {
+            background-color: #0d0e15;
+            background-image: 
+                linear-gradient(rgba(0, 242, 254, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 254, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            --container-bg: #161925;
+            --text-color: #00f2fe;
+            --accent-color: #00f2fe;
+            --border-color: #00f2fe;
+            --input-bg: #0d0e15;
+            --tab-bg: #0d0e15;
+            --header-bg: #161925;
+        }
+        body.theme-cyber .app-container { 
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.3); 
+            border: 1px solid #00f2fe;
+        }
+        body.theme-cyber .header-title,
+        body.theme-cyber .gear-btn { color: #00f2fe; text-shadow: 0 0 8px rgba(0, 242, 254, 0.6); }
+        body.theme-cyber fieldset { background: rgba(13, 14, 21, 0.6); border-color: #00f2fe; }
+        body.theme-cyber legend { color: #00f2fe; text-shadow: 0 0 5px rgba(0, 242, 254, 0.5); }
+        body.theme-cyber .theme-dropdown { background: #161925; border-color: #00f2fe; }
+        body.theme-cyber .theme-dropdown button { color: #00f2fe; }
+        body.theme-cyber .theme-dropdown button:hover { background-color: #0d0e15; }
+        body.theme-cyber .section-title { color: #00f2fe; opacity: 0.8; }
+        body.theme-cyber input[type="text"], 
+        body.theme-cyber textarea#customScript,
+        body.theme-cyber .select-style { 
+            color: #ffffff; 
+            border-color: #00f2fe;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.2); 
+        }
+        body.theme-cyber input[type="text"]:focus, 
+        body.theme-cyber textarea#customScript:focus,
+        body.theme-cyber .select-style:focus {
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.5);
+        }
+        body.theme-cyber .tab-btn.active,
+        body.theme-cyber .toggle-sub-btn.active { background: #00f2fe; color: #0d0e15; font-weight: bold; }
+        body.theme-cyber .speed-btn { border-color: #00f2fe; color: #00f2fe; }
+        body.theme-cyber .slider-container { border-color: #00f2fe; }
+        body.theme-cyber #btn-main-toggle { background: #00f2fe; color: #0d0e15; }
+        body.theme-cyber #btn-main-toggle.playing-mode { background: #ff9f43; color: white; }
+
+        /* 💡 Pink 테마 */
+        body.theme-pink {
+            background: linear-gradient(135deg, #ffe4e1 0%, #ffb6c1 100%);
+            --container-bg: #ffffff;
+            --text-color: #ff69b4;
+            --accent-color: #ff1493;
+            --border-color: #ffb6c1;
+            --input-bg: #fff5f7;
+            --tab-bg: #ffe4e1;
+            --header-bg: #ffffff;
+        }
+        body.theme-pink .app-container { 
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.2); 
+            border: 2px solid #ffb6c1;
+        }
+        body.theme-pink .header-title,
+        body.theme-pink .gear-btn { color: #ff69b4; }
+        body.theme-pink fieldset { background: #fff9fa; border-color: #ffb6c1; }
+        body.theme-pink legend { color: #ff69b4; }
+        body.theme-pink .theme-dropdown { background: #ffffff; border-color: #ffb6c1; }
+        body.theme-pink .theme-dropdown button { color: #ff69b4; }
+        body.theme-pink .theme-dropdown button:hover { background-color: #fff5f7; }
+        body.theme-pink .section-title { color: #ff69b4; }
+        body.theme-pink input[type="text"], 
+        body.theme-pink textarea#customScript,
+        body.theme-pink .select-style { 
+            color: #ff1493; 
+            border-color: #ffb6c1;
+        }
+        body.theme-pink .tab-btn.active,
+        body.theme-pink .toggle-sub-btn.active { background: #ff69b4; color: #ffffff; }
+        body.theme-pink .speed-btn { border-color: #ffb6c1; color: #ff69b4; }
+        body.theme-pink .slider-container { border-color: #ffb6c1; }
+        body.theme-pink #btn-main-toggle { background: #ff69b4; color: white; }
+        body.theme-pink #btn-main-toggle.playing-mode { background: #ff9f43; color: white; }
+        
+        body { 
+            color: var(--text-color); 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            padding: 0; 
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+            transition: background 0.4s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+        
+        .app-header {
+            width: 100%;
+            height: 60px;
+            background: var(--header-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: fixed;
+            top: 0;
+            z-index: 100;
+            transition: background 0.3s, color 0.3s;
+        }
+        .header-title { font-size: 15px; font-weight: bold; letter-spacing: -0.3px; transition: color 0.3s; }
+
+        .settings-menu-container { position: relative; display: inline-block; }
+        .gear-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-color); padding: 5px; outline: none; transition: transform 0.3s, color 0.3s; }
+        .gear-btn:hover { transform: rotate(45deg); }
+        .theme-dropdown { 
+            display: none; position: absolute; right: 0; top: 35px; background: #ffffff; 
+            min-width: 140px; box-shadow: 0px 8px 16px rgba(0,0,0,0.2); border-radius: 8px; 
+            z-index: 101; overflow: hidden; border: 1px solid #ddd;
+        }
+        .theme-dropdown button { 
+            width: 100%; padding: 12px 16px; border: none; background: none; 
+            text-align: left; font-size: 14px; font-weight: bold; cursor: pointer; color: #333;
+        }
+        .theme-dropdown button:hover { background-color: #f1f1f1; }
+
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            padding: 75px 15px 30px 15px; 
+            box-sizing: border-box;
+            margin: 0 auto;
+            background: var(--container-bg);
+            margin-top: 20px;
+            margin-bottom: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: background 0.3s ease;
+        }
+        
+        .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #777; margin-bottom: 10px; font-weight: bold; margin-top: 15px; }
+        body.theme-tiger .section-title { color: #444; }
+        
+        .select-style {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-color);
+            border-radius: 8px;
+            outline: none;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%234a4a4a" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            transition: border 0.3s, background 0.3s, color 0.3s;
+        }
+        body.theme-cyber .select-style {
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%2300f2fe" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+        }
+        body.theme-pink .select-style {
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%23ff69b4" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+        }
+
+        .tab-group { display: flex; background: var(--tab-bg); padding: 5px; border-radius: 10px; margin-bottom: 20px; gap: 4px; transition: background 0.3s; }
+        .tab-btn { flex: 1; padding: 12px 5px; font-size: 14px; font-weight: bold; border: none; background: transparent; color: var(--text-color); cursor: pointer; border-radius: 8px; transition: all 0.2s; -webkit-tap-highlight-color: transparent; text-align: center; }
+        .tab-btn.active { background: var(--container-bg); box-shadow: 0 2px 6px rgba(0,0,0,0.08); color: var(--text-color); }
+        
+        fieldset { border: 2px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 15px; background: rgba(0,0,0,0.01); transition: border 0.3s, background 0.3s; }
+        fieldset legend { font-size: 14px; font-weight: bold; padding: 0 8px; color: var(--text-color); opacity: 0.8; }
+        .radio-labels { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; }
+        .radio-labels label { font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 5px 0; }
+        
+        .input-group { margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
+        .input-group span { font-size: 14px; font-weight: bold; color: var(--text-color); opacity: 0.9; }
+        input[type="text"] { width: 100%; padding: 12px; font-size: 16px; border: 2px solid var(--border-color); background: var(--input-bg); color: var(--text-color); border-radius: 8px; box-sizing: border-box; outline: none; transition: border 0.3s, background 0.3s, color 0.3s; }
+
+        input::placeholder { color: #a0a0a0; opacity: 0.7; font-weight: normal; }
+
+        .toggle-tab-container { display: flex; background: var(--tab-bg); padding: 4px; border-radius: 10px; gap: 4px; transition: background 0.3s; }
+        .toggle-sub-btn { flex: 1; padding: 14px 10px; font-size: 15px; font-weight: bold; border: none; background: transparent; color: var(--text-color); cursor: pointer; border-radius: 8px; transition: all 0.2s; -webkit-tap-highlight-color: transparent; text-align: center; }
+        .toggle-sub-btn.active { background: var(--container-bg); box-shadow: 0 2px 6px rgba(0,0,0,0.08); color: var(--text-color); }
+        .toggle-sub-btn.disabled-ui { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+
+        .gate-input-wrapper { display: flex; align-items: center; gap: 10px; margin-top: 10px; transition: all 0.2s ease; }
+        .gate-input-wrapper span { min-width: 80px; font-size: 13px; }
+
+        textarea#customScript { 
+            width: 100%; padding: 15px; font-size: 16px; line-height: 1.5;
+            border: 2px solid var(--border-color); background: var(--input-bg); color: var(--text-color); 
+            border-radius: 8px; box-sizing: border-box; outline: none; resize: vertical; min-height: 150px; transition: border 0.3s, background 0.3s, color 0.3s;
+        }
+        
+        .slider-container { display: flex; align-items: center; gap: 10px; background: var(--input-bg); padding: 12px; border-radius: 8px; border: 2px solid var(--border-color); transition: background 0.3s, border 0.3s; }
+        input[type="range"] { flex: 1; accent-color: var(--accent-color); height: 10px; cursor: pointer; }
+        
+        .speed-btn { 
+            width: 40px; height: 40px; font-size: 20px; font-weight: bold; border: 2px solid var(--border-color); 
+            background: var(--input-bg); color: var(--text-color); border-radius: 8px; cursor: pointer; 
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .speed-display { min-width: 70px; text-align: center; font-size: 15px; font-weight: bold; }
+        
+        .main-controls { display: grid; grid-template-columns: 7fr 3fr; gap: 12px; margin-top: 20px; margin-bottom: 25px; }
+        .control-btn { 
+            height: 56px; border: none; border-radius: 12px; cursor: pointer; transition: all 0.2s ease; 
+            display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; 
+        }
+        .control-btn svg { width: 26px; height: 26px; fill: currentColor; }
+        
+        #btn-main-toggle { background: #2ecc71; color: white; } 
+        #btn-main-toggle.playing-mode { background: #ff9f43; color: white; } 
+        #btn-stop { background: #ee5253; color: white; } 
+
+        .developer-credits { text-align: center; font-size: 11px; color: var(--text-color); opacity: 0.6; margin-top: 15px; padding-bottom: 20px; transition: color 0.3s; line-height: 1.6; }
+    </style>
+</head>
+<body class="theme-eastar">
+
+<header class="app-header">
+    <div class="header-title">Eastar Jet Automated Announcement System (Beta 0.6.5)</div>
+    <div class="settings-menu-container">
+        <button class="gear-btn" onclick="toggleThemeDropdown()">⚙️</button>
+        <div id="themeMenu" class="theme-dropdown">
+    <button onclick="selectTheme('eastar')">Eastar Theme</button>
+    <button onclick="selectTheme('cyber')">Cyber Theme</button>
+    <button onclick="selectTheme('pink')">Pink Theme</button>
+</div>
+    </div>
+</header>
+
+<div class="app-container">
+
+    <div class="tab-group">
+        <button id="tab-paging" class="tab-btn active" onclick="switchBroadcastType('paging')">お客様呼び出し (Paging)</button>
+        <button id="tab-lost" class="tab-btn" onclick="switchBroadcastType('lost')">遺失物 (Lost Property)</button>
+        <button id="tab-crosspick" class="tab-btn" onclick="switchBroadcastType('crosspick')">クロスピック (Cross-pick)</button>
+    </div>
+    
+    <fieldset>
+        <legend>アナウンス言語の選択 (Language)</legend>
+        <div class="radio-labels">
+            <label><input type="radio" name="language" value="ja" onclick="onLanguageChange()"> <span>日本語 (JA)</span></label>
+            <label><input type="radio" name="language" value="ko" checked onclick="onLanguageChange()"> <span>韓国語 (KO)</span></label>
+            <label><input type="radio" name="language" value="en" onclick="onLanguageChange()"> <span>英語 (EN)</span></label>
+            <label><input type="radio" name="language" value="tw" onclick="onLanguageChange()"> <span>臺灣語 (TW)</span></label>
+        </div>
+    </fieldset>
+
+    <div class="input-group" id="div-voice-selector">
+        <span>音声選択 (Voice Selector)</span>
+        <select id="voice-select" class="select-style">
+        </select>
+    </div>
+
+    <div class="input-group" id="div-flight">
+        <span>便名</span>
+        <input type="text" id="flight" value="ZE 968" oninput="loadTemplateScript()">
+    </div>
+
+    <div class="input-group" id="div-target-location">
+        <span>呼び出し場所 (Location)</span>
+        <div class="toggle-tab-container" id="container-location-toggle">
+            <button id="loc-sub-counter" class="toggle-sub-btn" onclick="toggleLocationType('counter')">1階カウンター</button>
+            <button id="loc-sub-gate" class="toggle-sub-btn active" onclick="toggleLocationType('gate')">ゲート</button>
+        </div>
+        <div class="gate-input-wrapper" id="div-gate-input-wrapper">
+            <span>ゲート番号:</span>
+            <input type="text" id="gateInput" value="103" oninput="loadTemplateScript()">
+        </div>
+    </div>
+
+    <div class="input-group" id="div-target-reason">
+        <span>呼び出し理由 (Reason)</span>
+        <div class="toggle-tab-container">
+            <button id="reason-sub-baggage" class="toggle-sub-btn active" onclick="toggleReasonType('baggage')">開披</button>
+            <button id="reason-sub-passport" class="toggle-sub-btn" onclick="toggleReasonType('passport')">QRBP</button>
+        </div>
+    </div>
+    
+    <div class="input-group" id="div-lost-item" style="display: none;">
+        <span>遺失物 (日本語で入力してください)</span>
+        <input type="text" id="lostItemInput" placeholder="例: 財布 / 携帯電話 / パスポート" oninput="loadTemplateScript()">
+    </div>
+    
+    <div class="input-group" id="div-passenger">
+        <span>お客様のお名前</span>
+        <input type="text" id="passenger" value="HONG GILDONG" oninput="loadTemplateScript()">
+    </div>
+
+    <div class="input-group">
+        <span>最終放送原稿 (リアルタイム修正可能):</span>
+        <textarea id="customScript" rows="6"></textarea>
+    </div>
+
+    <div class="input-group">
+        <span>放送速度:</span>
+        <div class="slider-container">
+            <button class="speed-btn" onclick="adjustSpeed(-0.05)">-</button>
+            <input type="range" id="speed" min="0.5" max="1.5" step="0.05" value="1.0" oninput="updateSpeedLabel(this.value)">
+            <button class="speed-btn" onclick="adjustSpeed(0.05)">+</button>
+            <div class="speed-display"><span id="speedValue">1.00</span><span>倍速</span></div>
+        </div>
+    </div>
+
+    <div class="main-controls">
+        <button onclick="handleMainToggleClick()" id="btn-main-toggle" class="control-btn" title="再生/一時停止">
+            <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        
+        <button onclick="stopBroadcasting()" id="btn-stop" class="control-btn" title="取り消し">
+            <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+        </button>
+    </div>
+
+    <div class="developer-credits">
+        Eastar Jet Station Operations Support WebApp<br>
+        <strong>developed by Jongmin Lee</strong>
+    </div>
+</div>
+
+<script>
+    let utterance = null;
+    let currentBroadcastType = 'paging'; 
+    let currentLocType = 'gate'; 
+    let currentReasonType = 'baggage'; 
+    let playerState = 'stopped'; 
+    let allVoices = []; 
+
+    let translationTimeout = null;
+    let currentTranslationId = 0;
+
+    function toggleThemeDropdown() {
+        const menu = document.getElementById('themeMenu');
+        menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function selectTheme(theme) {
+        document.body.className = 'theme-' + theme;
+        document.getElementById('themeMenu').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        if (!event.target.matches('.gear-btn')) {
+            const dropdowns = document.getElementsByClassName("theme-dropdown");
+            for (let i = 0; i < dropdowns.length; i++) {
+                let openDropdown = dropdowns[i];
+                if (openDropdown.style.display === 'block') {
+                    openDropdown.style.display = 'none';
+                }
+            }
+        }
+    }
+
+    function updateTigerairUI() {
+        const targetLocDiv = document.getElementById('div-target-location');
+        const targetReasonDiv = document.getElementById('div-target-reason');
+        const lostItemDiv = document.getElementById('div-lost-item');
+        const passengerDiv = document.getElementById('div-passenger');
+        const flightDiv = document.getElementById('div-flight');
+        const flightInput = document.getElementById('flight');
+
+        if (currentBroadcastType === 'paging') {
+            flightDiv.style.display = 'flex';
+            targetLocDiv.style.display = 'flex';
+            targetReasonDiv.style.display = 'flex';
+            lostItemDiv.style.display = 'none';
+            passengerDiv.style.display = 'flex';
+            if (flightInput.value === "ZE 967" || flightInput.value === "ZE967") flightInput.value = "ZE 968";
+            checkReasonTabState();
+        } else if (currentBroadcastType === 'lost') {
+            flightDiv.style.display = 'none';
+            targetLocDiv.style.display = 'none';
+            targetReasonDiv.style.display = 'none';
+            lostItemDiv.style.display = 'flex';
+            passengerDiv.style.display = 'none';
+        } else if (currentBroadcastType === 'crosspick') {
+            flightDiv.style.display = 'flex';
+            targetLocDiv.style.display = 'none';
+            targetReasonDiv.style.display = 'none';
+            lostItemDiv.style.display = 'none';
+            passengerDiv.style.display = 'none';
+            flightInput.value = "ZE 967";
+        }
+    }
+
+    function toggleLocationType(type) {
+        currentLocType = type;
+        const wrapper = document.getElementById('div-gate-input-wrapper');
+        document.getElementById('loc-sub-counter').classList.remove('active');
+        document.getElementById('loc-sub-gate').classList.remove('active');
+        document.getElementById('loc-sub-' + type).classList.add('active');
+        if (type === 'counter') {
+            wrapper.style.display = 'none';
+        } else {
+            wrapper.style.display = 'flex';
+        }
+        checkReasonTabState();
+        loadTemplateScript();
+    }
+
+    function checkReasonTabState() {
+        const passportBtn = document.getElementById('reason-sub-passport');
+        if (!passportBtn) return;
+        if (currentLocType === 'counter') {
+            passportBtn.classList.add('disabled-ui');
+            if (currentReasonType === 'passport') {
+                currentReasonType = 'baggage';
+                document.getElementById('reason-sub-baggage').classList.add('active');
+                passportBtn.classList.remove('active');
+            }
+        } else {
+            passportBtn.classList.remove('disabled-ui');
+        }
+    }
+
+    function toggleReasonType(type) {
+        if (currentLocType === 'counter' && type === 'passport') return;
+        currentReasonType = type;
+        document.getElementById('reason-sub-baggage').classList.remove('active');
+        document.getElementById('reason-sub-passport').classList.remove('active');
+        document.getElementById('reason-sub-' + type).classList.add('active');
+        loadTemplateScript();
+    }
+
+    function switchBroadcastType(type) {
+        currentBroadcastType = type;
+        stopBroadcasting();
+
+        document.getElementById('tab-paging').classList.remove('active');
+        document.getElementById('tab-lost').classList.remove('active');
+        document.getElementById('tab-crosspick').classList.remove('active');
+        document.getElementById('tab-' + type).classList.add('active');
+
+        updateTigerairUI();
+        loadTemplateScript(); 
+    }
+
+    function onLanguageChange() {
+        loadTemplateScript();
+        updateVoiceDropdown();
+    }
+
+    function updateVoiceDropdown() {
+        const selectedLang = document.querySelector('input[name="language"]:checked').value;
+        const voiceSelect = document.getElementById('voice-select');
+        voiceSelect.innerHTML = ''; 
+
+        if (allVoices.length === 0) {
+            allVoices = window.speechSynthesis.getVoices();
+        }
+
+        let targetPrefix = 'ja';
+        if (selectedLang === 'ko') targetPrefix = 'ko';
+        else if (selectedLang === 'en') targetPrefix = 'en';
+        else if (selectedLang === 'tw') targetPrefix = 'zh';
+
+        let filteredVoices = allVoices.filter(voice => {
+            let vLang = voice.lang.toLowerCase().replace('_', '-');
+            if (selectedLang === 'tw') {
+                return vLang.startsWith('zh') || voice.name.toLowerCase().includes('taiwan');
+            }
+            return vLang.startsWith(targetPrefix);
+        });
+
+        if (filteredVoices.length === 0) {
+            filteredVoices = allVoices;
+        }
+
+        filteredVoices.forEach(voice => {
+            const option = document.createElement('option');
+            option.value = voice.name;
+            option.innerText = `${voice.name} (${voice.lang})`;
+            voiceSelect.appendChild(option);
+        });
+
+        if (selectedLang === 'ko') {
+            let defaultKo = filteredVoices.find(v => v.lang.startsWith('ko') || v.name.includes('Yuri') || v.name.includes('Google'));
+            if (defaultKo) voiceSelect.value = defaultKo.name;
+        } else if (selectedLang === 'en') {
+            let defaultEn = filteredVoices.find(v => v.name.includes('Samantha') || v.name.includes('Daniel'));
+            if (defaultEn) voiceSelect.value = defaultEn.name;
+        } else if (selectedLang === 'tw') {
+            let defaultTw = filteredVoices.find(v => v.name.includes('Mei-Jia') || v.name.toLowerCase().includes('taiwan'));
+            if (defaultTw) voiceSelect.value = defaultTw.name;
+        } else if (selectedLang === 'ja') {
+            let defaultJa = filteredVoices.find(v => v.name.includes('Kyoko') || v.name.includes('Otoya'));
+            if (defaultJa) voiceSelect.value = defaultJa.name;
+        }
+    }
+
+    function buildLostScript(itemText, lang) {
+        if (lang === "ja") {
+            return `イースター航空よりご案内いたします。ただいま、機内にて、「${itemText}」のお忘れ物が届いております。お心当たりのあるお客様は、イースター航空係員までお知らせください。`;
+        } else if (lang === "ko") {
+            return `이스타항공에서 안내 말씀 드립니다. 기내에서 발견된 유실물 「${itemText}」를 보관하고 있습니다. 해당 물품의 주인이시거나 관련되신 분께서는 이스타 항공 직원에게 문의해 주시기 바랍니다. 감사합니다.`;
+        } else if (lang === "en") {
+            return `May I have your attention, please. Eastar Jet announcement regarding lost property. A "${itemText}" has been found on board. If you believe this item belongs to you, please report to the Eastar Jet staff. Thank you.`;
+        } else if (lang === "tw") {
+            return `各位旅客請注意，易斯達航空遺失物通知：剛剛在機內發現了遺留的「${itemText}」。有相同物品的旅客，請向易斯達航空工作人員洽詢。謝謝。`;
+        }
+        return "";
+    }
+
+    // 💡 구글 무료 오픈 번역 API 연동 (KO 추가 확장)
+    function requestFreeTranslation(text, lang) {
+        clearTimeout(translationTimeout);
+        const myTranslationId = ++currentTranslationId;
+
+        translationTimeout = setTimeout(async () => {
+            let targetLang = 'zh-TW'; 
+            if (lang === 'en') targetLang = 'en';
+            else if (lang === 'ko') targetLang = 'ko';
+
+            try {
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (myTranslationId === currentTranslationId && data && data[0]) {
+                    let translatedResult = "";
+                    data[0].forEach(row => {
+                        if (row[0]) translatedResult += row[0];
+                    });
+                    
+                    document.getElementById('customScript').value = buildLostScript(translatedResult, lang);
+                }
+            } catch (error) {
+                console.error("Translation Error:", error);
+                if (myTranslationId === currentTranslationId) {
+                    document.getElementById('customScript').value = buildLostScript(text + " (번역오류)", lang);
+                }
+            }
+        }, 600);
+    }
+
+    function loadTemplateScript() {
+        const flight = document.getElementById('flight').value;
+        const selectedLang = document.querySelector('input[name="language"]:checked').value;
+        const rawPassenger = document.getElementById('passenger').value;
+        
+        // 💡 TTS 엔진이 대문자를 이니셜(알파벳)로 끊어 읽는 것을 방지하기 위해 단어 첫 글자만 대문자로 변환 (HONG GILDONG -> Hong Gildong)
+        const passenger = rawPassenger.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+        
+        const lostItemJp = document.getElementById('lostItemInput').value.trim();
+        
+        let text = "";
+        let formattedFlight = flight.split('').join(' '); 
+        
+        // 💡 편명 명시적 치환: TTS 엔진이 올바르게 읽을 수 있도록 각국의 발음에 맞게 수정
+        let koFlight = flight.replace(/ZE/gi, '제트이');
+        let jaFlight = flight.replace(/ZE/gi, 'ゼットイー');
+
+        if (currentBroadcastType === 'paging') {
+            const gateNum = document.getElementById('gateInput').value;
+            
+            let targetJa = ""; let targetKo = ""; let targetEn = ""; let targetTw = "";
+            if (currentLocType === 'counter') {
+                targetJa = "1階のイースター航空カウンター"; targetKo = "1층 이스타항공 카운터"; targetEn = "the Eastar Jet counter on the 1st floor"; targetTw = "一樓易斯達航空櫃檯";
+            } else {
+                targetJa = `${gateNum}番ゲート`; targetKo = `${gateNum}번 탑승구`; targetEn = `Gate ${gateNum}`; targetTw = `${gateNum}號登機門`;
+            }
+
+            let reasonJa = ""; let reasonKo = ""; let reasonEn = ""; let reasonTw = "";
+            if (currentReasonType === 'baggage') {
+                reasonJa = "お預かりいたしましたお荷物について、確認したいことがございます。大変恐れ入りますが、";
+                reasonKo = "위탁하신 수하물에 확인하고싶은 사항이 있으니 ";
+                reasonEn = "regarding your checked baggage. Please proceed to";
+                reasonTw = "您的行李需要本人到場確認，請速往";
+            } else { 
+                reasonJa = "パスポート及び搭乗券の確認がございます。大変恐れ入りますが、"; 
+                reasonKo = "여권 및 탑승권 정보 확인이 필요하오니 "; 
+                reasonEn = "regarding your passport verification. Please proceed to";
+                reasonTw = "您的護照資訊確認，請速往";
+            }
+            
+            if (selectedLang === "ja") text = `イースター航空よりお客様のお呼び出しを申し上げます。韓国・釜山行き、${jaFlight}便をご利用の、${passenger}さま。${reasonJa}${targetJa}までお越しください。`;
+            else if (selectedLang === "ko") text = `이스타항공에서 안내 말씀 드립니다. 부산행 ${koFlight}편을 이용하시는 ${passenger} 고객님께서는 ${reasonKo}${targetKo}로 속히 와 주시기 바랍니다. 감사합니다.`;
+            else if (selectedLang === "en") text = `This is a passenger paging from Eastar Jet. We are looking for passenger ${passenger} traveling on flight ${formattedFlight} bound for Busan. ${reasonEn} ${targetEn}. Thank you.`;
+            else if (selectedLang === "tw") text = `易斯達航空各位旅客請注意，搭乘易斯達航空${formattedFlight}航班前往首爾仁川的${passenger}旅客，${reasonTw}${targetTw}與地面人員聯絡。謝謝。`;
+            
+            document.getElementById('customScript').value = text;
+
+        } else if (currentBroadcastType === 'lost') {
+            if (selectedLang === "ja") {
+                let itemJa = lostItemJp ? lostItemJp : "〇〇";
+                document.getElementById('customScript').value = buildLostScript(itemJa, "ja");
+            } else {
+                let placeholderText = lostItemJp ? "[翻訳中... / Translating...]" : (selectedLang === "ko" ? "물품" : (selectedLang === "en" ? "item" : "物品"));
+                document.getElementById('customScript').value = buildLostScript(placeholderText, selectedLang);
+                
+                if (lostItemJp) {
+                    requestFreeTranslation(lostItemJp, selectedLang);
+                }
+            }
+
+        } else if (currentBroadcastType === 'crosspick') {
+            if (selectedLang === "ja") {
+                text = `手荷物受取所で、お客様の手荷物の取り違えが発生しております。${jaFlight}便でお越しのお客様、お手元のお荷物のタグナンバーをご確認ください。もし、他のお客様のお荷物をお持ち帰りになられた方は、大変お手数ですが、係員までお知らせいただくか、ターンテーブルの係員までご返却をお願いいたします。`;
+            } else if (selectedLang === "ko") {
+                text = `승객 여러분께 안내 말씀 드립니다. 수하물 수취대에서 수하물 오인 반출이 발생하였습니다. ${koFlight}편으로 도착하신 승객 여러분께서는 수하물 태그 번호를 다시 한번 확인해 주시기 바랍니다. 만약 타인의 수하물을 잘못 가져가신 경우, 인근 직원에게 알려주시거나 수하물 수취대 직원에게 반납해 주시기 바랍니다. 감사합니다.`;
+            } else if (selectedLang === "en") {
+                text = `May I have your attention, please. A baggage mix-up has occurred at the baggage claim area. Passengers arriving on flight ${formattedFlight}, please check the tag numbers on your baggage. If you have accidentally taken another passenger's baggage, please notify a staff member or return it to the agent at the baggage carousel. Thank you for your cooperation.`;
+            } else if (selectedLang === "tw") {
+                text = `各位旅客請注意，手荷物提取處（行李轉盤處）發生了行李錯拿的情況。搭乘易斯達航空${formattedFlight}航班抵達的旅客，請確認您手邊行李的行李條號碼。如果您不小心拿錯了其他旅客的行李，非常抱歉給您帶來不便，請向工作人員報告，或將行李歸還給行李轉盤處的工作人員。謝謝。`;
+            }
+            document.getElementById('customScript').value = text;
+        }
+    }
+
+    function updateSpeedLabel(val) { 
+        document.getElementById('speedValue').innerText = parseFloat(val).toFixed(2); 
+    }
+    
+    function adjustSpeed(amount) {
+        const speedEl = document.getElementById('speed');
+        let newSpeed = parseFloat(speedEl.value) + amount;
+        if (newSpeed < 0.5) newSpeed = 0.5; if (newSpeed > 1.5) newSpeed = 1.5;
+        speedEl.value = newSpeed; 
+        updateSpeedLabel(newSpeed);
+    }
+
+    function handleMainToggleClick() {
+        if (playerState === 'stopped') {
+            playBroadcasting();
+        } else if (playerState === 'playing') {
+            pauseBroadcasting();
+        } else if (playerState === 'paused') {
+            resumeBroadcasting();
+        }
+    }
+
+    function playBroadcasting() {
+        window.speechSynthesis.cancel();
+        const text = document.getElementById('customScript').value;
+        const speed = document.getElementById('speed').value;
+        const selectedLang = document.querySelector('input[name="language"]:checked').value;
+        const selectedVoiceName = document.getElementById('voice-select').value; 
+        
+        let langCode = "ko-KR";
+        if (selectedLang === "ja") langCode = "ja-JP";
+        else if (selectedLang === "en") langCode = "en-US";
+        else if (selectedLang === "tw") langCode = "zh-TW"; 
+
+        utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = parseFloat(speed); 
+
+        if (allVoices.length === 0) {
+            allVoices = window.speechSynthesis.getVoices();
+        }
+        
+        let targetVoice = allVoices.find(voice => voice.name === selectedVoiceName);
+
+        if (targetVoice) {
+            utterance.voice = targetVoice;
+            utterance.lang = targetVoice.lang; 
+        } else {
+            utterance.lang = langCode; 
+        }
+
+        utterance.onend = function() {
+            setButtonUI('stopped');
+        };
+
+        window.speechSynthesis.speak(utterance);
+        setButtonUI('playing');
+    }
+
+    function pauseBroadcasting() {
+        if (playerState === 'playing') {
+            window.speechSynthesis.pause();
+            setButtonUI('paused');
+        }
+    }
+
+    function resumeBroadcasting() {
+        if (playerState === 'paused') {
+            window.speechSynthesis.resume();
+            setButtonUI('playing');
+        }
+    }
+
+    function stopBroadcasting() { 
+        window.speechSynthesis.cancel(); 
+        setButtonUI('stopped');
+    }
+
+    function setButtonUI(state) {
+        playerState = state;
+        const mainBtn = document.getElementById('btn-main-toggle');
+        const playIcon = document.getElementById('icon-play');
+        const pauseIcon = document.getElementById('icon-pause');
+
+        if (state === 'playing') {
+            mainBtn.classList.add('playing-mode');
+            playIcon.style.display = 'none';
+            pauseIcon.style.display = 'block';
+        } else {
+            mainBtn.classList.remove('playing-mode');
+            playIcon.style.display = 'block';
+            pauseIcon.style.display = 'none';
+        }
+    }
+
+    window.onload = function() {
+        updateTigerairUI();
+        loadTemplateScript();
+        
+        if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => {
+                allVoices = window.speechSynthesis.getVoices();
+                updateVoiceDropdown();
+            };
+            allVoices = window.speechSynthesis.getVoices(); 
+            updateVoiceDropdown();
+        }
+    };
+</script>
+</body>
+</html>
